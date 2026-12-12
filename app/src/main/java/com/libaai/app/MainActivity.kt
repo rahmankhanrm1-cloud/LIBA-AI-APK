@@ -190,6 +190,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
-        private const val STREAMLIT_URL = "REPLACE_WITH_YOUR_EXACT_STREAMLIT_URL"
+        private const val STREAMLIT_URL = "https://liba-ai-lpzrwrhtv7w6xppfmqxappt.streamlit.app/"
     }
 }

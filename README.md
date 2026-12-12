@@ -4,7 +4,7 @@ Minimal Android Kotlin WebView wrapper for the LIBA AI Streamlit app.
 
 ## Configure the live URL
 
-Before installing the APK, replace `REPLACE_WITH_YOUR_EXACT_STREAMLIT_URL` in `MainActivity.kt` with the deployed Streamlit HTTPS URL.
+The wrapper is configured for `https://liba-ai-lpzrwrhtv7w6xppfmqxappt.streamlit.app/` in `MainActivity.kt`.
 
 ## Build
 
