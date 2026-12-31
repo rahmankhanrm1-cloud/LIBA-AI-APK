@@ -3,6 +3,25 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Launcher icon: the new LIBA AI logo is stored as base64 text
+// (app/icon/ic_launcher.png.b64) and decoded into mipmap resources
+// at configuration time, before resources are merged.
+run {
+    val encoded = file("icon/ic_launcher.png.b64")
+    if (encoded.exists()) {
+        val png = java.util.Base64.getMimeDecoder()
+            .decode(encoded.readText())
+        val dir = file("src/main/res/mipmap-xxxhdpi")
+        dir.mkdirs()
+        listOf("ic_launcher.png", "ic_launcher_round.png").forEach { name ->
+            val out = java.io.File(dir, name)
+            if (!out.exists() || !out.readBytes().contentEquals(png)) {
+                out.writeBytes(png)
+            }
+        }
+    }
+}
+
 android {
     namespace = "com.libaai.app"
     compileSdk = 34
@@ -11,8 +30,8 @@ android {
         applicationId = "com.libaai.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     buildTypes {
