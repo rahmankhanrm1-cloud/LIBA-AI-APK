@@ -1,3 +1,6 @@
+import java.io.File
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,11 +18,11 @@ val decodeLauncherIcon by tasks.registering {
     doLast {
         val text = encoded.asFile.readText()
             .replace(Regex("[^A-Za-z0-9+/=]"), "")
-        val png = java.util.Base64.getDecoder().decode(text)
+        val png = Base64.getDecoder().decode(text)
         val dir = iconResDir.get().dir("mipmap-xxxhdpi").asFile
         dir.mkdirs()
         listOf("ic_launcher.png", "ic_launcher_round.png").forEach { name ->
-            java.io.File(dir, name).writeBytes(png)
+            File(dir, name).writeBytes(png)
         }
     }
 }
