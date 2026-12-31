@@ -26,21 +26,20 @@ val decodeLauncherIcon by tasks.registering {
         }
     }
 }
-// The generated res dir is a main source-set input, so every AGP
-// task that reads source-set paths or resources must run after the
-// decode task. Without this, Gradle fails validation with an
-// implicit-dependency error: first mapDebugSourceSetPaths, then
-// generateDebugResources used the output of decodeLauncherIcon
-// without declaring a dependency. Cover ALL resource tasks
-// (generate/parse/merge/process/package/compile...Resources and
-// any other *Resource* task, debug and release) instead of naming
-// them one by one.
-tasks.matching {
-    it.name != "decodeLauncherIcon" && (
-        it.name.contains("Resource") ||
-            it.name.contains("SourceSetPaths")
-        )
-}.configureEach { dependsOn(decodeLauncherIcon) }
+// The generated res dir is a main source-set input, so tasks that
+// read source-set paths or resources must run after the decode
+// task. Without this, Gradle fails validation with an
+// implicit-dependency error (mapDebugSourceSetPaths,
+// generateDebugResources, and further tasks one by one). Instead
+// of chasing each failing task name, make EVERY task depend on
+// decodeLauncherIcon, except decodeLauncherIcon itself (a task
+// cannot depend on itself). configureEach also covers tasks the
+// Android plugin creates later, after this block runs.
+tasks.configureEach {
+    if (name != "decodeLauncherIcon") {
+        dependsOn(decodeLauncherIcon)
+    }
+}
 
 android {
     namespace = "com.libaai.app"
