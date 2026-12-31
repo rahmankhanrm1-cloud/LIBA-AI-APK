@@ -4,23 +4,28 @@ plugins {
 }
 
 // Launcher icon: the new LIBA AI logo is stored as base64 text
-// (app/icon/ic_launcher.png.b64) and decoded into mipmap resources
-// at configuration time, before resources are merged.
-run {
-    val encoded = file("icon/ic_launcher.png.b64")
-    if (encoded.exists()) {
-        val png = java.util.Base64.getMimeDecoder()
-            .decode(encoded.readText())
-        val dir = file("src/main/res/mipmap-xxxhdpi")
+// (app/icon/ic_launcher.png.b64, a clean PNG with no ICC profile
+// chunk) and decoded by a task into a generated res directory
+// that is added to the main source set below.
+val iconResDir = layout.buildDirectory.dir("generated/iconRes")
+val decodeLauncherIcon by tasks.registering {
+    val encoded = layout.projectDirectory.file("icon/ic_launcher.png.b64")
+    inputs.file(encoded)
+    outputs.dir(iconResDir)
+    doLast {
+        val text = encoded.asFile.readText()
+            .replace(Regex("[^A-Za-z0-9+/=]"), "")
+        val png = java.util.Base64.getDecoder().decode(text)
+        val dir = iconResDir.get().dir("mipmap-xxxhdpi").asFile
         dir.mkdirs()
         listOf("ic_launcher.png", "ic_launcher_round.png").forEach { name ->
-            val out = java.io.File(dir, name)
-            if (!out.exists() || !out.readBytes().contentEquals(png)) {
-                out.writeBytes(png)
-            }
+            java.io.File(dir, name).writeBytes(png)
         }
     }
 }
+tasks.matching {
+    it.name.startsWith("merge") && it.name.endsWith("Resources")
+}.configureEach { dependsOn(decodeLauncherIcon) }
 
 android {
     namespace = "com.libaai.app"
@@ -41,6 +46,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+    }
+
+    sourceSets {
+        getByName("main") {
+            res.srcDir(iconResDir)
         }
     }
 
